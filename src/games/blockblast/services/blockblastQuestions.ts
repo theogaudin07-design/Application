@@ -1,16 +1,13 @@
 /**
  * Service de questions pour Brain Blast Révision
  * - Questions statiques (culture générale, pharma, bio)
- * - Questions générées depuis les documents/cours (Créer) – PDF et blocs
+ * - Questions générées depuis les documents/cours (Créer) – PDF et blocs (mobile uniquement)
  * - Prêt pour intégration IA (génération depuis contenu)
  */
 import { Platform } from 'react-native';
-import * as FileSystem from 'expo-file-system/legacy';
 import { loadDocumentsRoot } from '../../../services/documentStorage';
 import { loadCustomQuestions } from '../../../services/questionStorage';
 import type { DocumentFolder, DocumentItem } from '../../../services/documentStorage';
-
-const { cacheDirectory, copyAsync, deleteAsync } = FileSystem;
 
 /** Charge expo-pdf-text-extract uniquement en dev build (optionnel pour Expo Go) */
 async function getPdfExtractor() {
@@ -63,10 +60,13 @@ function extractTextFromBlocks(doc: DocumentItem): string {
   return parts.join('\n').trim();
 }
 
-/** Extrait le texte d'un PDF (nécessite un dev build ; en Expo Go, retourne '') */
+/** Extrait le texte d'un PDF (mobile uniquement ; FileSystem non dispo sur web) */
 async function extractTextFromPdf(uri: string): Promise<string> {
+  if (Platform.OS === 'web') return '';
   const pdf = await getPdfExtractor();
   if (!pdf?.extractText) return '';
+  const FileSystem = await import('expo-file-system/legacy');
+  const { cacheDirectory, copyAsync, deleteAsync } = FileSystem;
   let readUri = uri;
   if (Platform.OS === 'android' && uri.startsWith('content://')) {
     const tempPath = `${cacheDirectory}temp-pdf-extract-${Date.now()}.pdf`;
@@ -149,9 +149,13 @@ async function loadCustomQuestionsForGame(): Promise<BlockBlastQuestion[]> {
 
 /**
  * Charge les questions depuis les documents de l'utilisateur (PDF + blocs)
+ * Sur web : uniquement questions personnalisées + statiques (pas de FileSystem)
  */
 export async function loadQuestionsFromDocuments(): Promise<BlockBlastQuestion[]> {
   try {
+    if (Platform.OS === 'web') {
+      return loadCustomQuestionsForGame();
+    }
     const [customQuestions, root] = await Promise.all([loadCustomQuestionsForGame(), loadDocumentsRoot()]);
     const questions: BlockBlastQuestion[] = [...customQuestions];
     const collect = async (f: DocumentFolder) => {

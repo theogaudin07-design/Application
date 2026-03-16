@@ -4,7 +4,7 @@
  * Typographie premium Lexend
  */
 import React from 'react';
-import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, ActivityIndicator, StyleSheet, Platform } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -29,7 +29,9 @@ import { ErrorBoundary } from './src/components/ErrorBoundary';
 import { WebAuthGate } from './src/components/WebAuthGate';
 import { AppNavigator } from './src/navigation/AppNavigator';
 
-SplashScreen.preventAutoHideAsync();
+if (Platform.OS !== 'web') {
+  SplashScreen.preventAutoHideAsync();
+}
 
 export default function App() {
   const [fontsLoaded, fontError] = useFonts({
@@ -41,7 +43,7 @@ export default function App() {
 
   React.useEffect(() => {
     if (fontsLoaded || fontError) {
-      SplashScreen.hideAsync();
+      if (Platform.OS !== 'web') SplashScreen.hideAsync();
     }
   }, [fontsLoaded, fontError]);
 

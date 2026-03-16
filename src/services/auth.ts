@@ -2,19 +2,16 @@
  * Service d'authentification Supabase
  * Gère connexion, inscription et déconnexion
  */
-import * as SecureStore from 'expo-secure-store';
 import { supabase } from './supabase';
+import { authStorage } from './storage';
 
 const SESSION_KEY = 'supabase_session';
 
-/**
- * Stocke la session de manière sécurisée (Expo SecureStore)
- */
 async function setSession(session: string | null) {
   if (session) {
-    await SecureStore.setItemAsync(SESSION_KEY, session);
+    await authStorage.setItem(SESSION_KEY, session);
   } else {
-    await SecureStore.deleteItemAsync(SESSION_KEY);
+    await authStorage.removeItem(SESSION_KEY);
   }
 }
 

@@ -20,7 +20,6 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { WebView } from 'react-native-webview';
-import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import { useTheme } from '../contexts/ThemeContext';
 import {
@@ -32,7 +31,6 @@ import {
   type PdfStroke,
 } from '../services/documentStorage';
 
-const { EncodingType, cacheDirectory, copyAsync, deleteAsync } = FileSystem;
 const PDF_JS_VERSION = '3.11.174';
 const PDF_JS_CDN = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDF_JS_VERSION}`;
 
@@ -47,6 +45,29 @@ const FULL_PALETTE = [
 ];
 
 async function getPdfBase64(uri: string): Promise<string> {
+  if (Platform.OS === 'web') {
+    try {
+      if (uri.startsWith('data:')) {
+        const m = uri.match(/base64,(.+)/);
+        return m ? m[1].replace(/\s/g, '') : '';
+      }
+      const res = await fetch(uri);
+      const blob = await res.blob();
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const data = (reader.result as string) || '';
+          resolve(data.replace(/^data:application\/pdf;base64,/, '').replace(/\s/g, ''));
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    } catch {
+      return '';
+    }
+  }
+  const FileSystem = await import('expo-file-system/legacy');
+  const { EncodingType, cacheDirectory, copyAsync, deleteAsync } = FileSystem;
   let readUri = uri;
   if (Platform.OS === 'android' && uri.startsWith('content://')) {
     const tempPath = `${cacheDirectory}temp-pdf-${Date.now()}.pdf`;

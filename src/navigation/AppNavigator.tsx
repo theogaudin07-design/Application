@@ -44,13 +44,13 @@ export function AppNavigator() {
   const isReady = !isLoading && !prefsLoading;
 
   useEffect(() => {
-    if (isReady) {
+    if (isReady && Platform.OS !== 'web') {
       SplashScreen.hideAsync();
     }
   }, [isReady]);
 
   useEffect(() => {
-    SplashScreen.preventAutoHideAsync();
+    if (Platform.OS !== 'web') SplashScreen.preventAutoHideAsync();
   }, []);
 
   if (!isReady) {

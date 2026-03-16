@@ -3,7 +3,7 @@
  * Accueil | Apprendre | Créer | Créature | Profil
  */
 import React from 'react';
-import { Text, ScrollView, TouchableOpacity, View, StyleSheet } from 'react-native';
+import { Text, ScrollView, TouchableOpacity, View, StyleSheet, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -43,8 +43,29 @@ import { SettingsScreen } from '../screens/SettingsScreen';
 import { BoutiqueScreen } from '../screens/BoutiqueScreen';
 import { getHeaderTitleStyle } from '../theme/getHeaderStyle';
 import { typography } from '../theme/typography';
+import { ErrorBoundary } from '../components/ErrorBoundary';
 
 const Tab = createBottomTabNavigator();
+
+/** Enveloppe un écran dans ErrorBoundary pour éviter qu'un crash bloque tout l'onglet (web) */
+function withTabErrorBoundary<P extends object>(Component: React.ComponentType<P>) {
+  return function SafeTabScreen(props: P) {
+    return (
+      <ErrorBoundary
+        fallback={
+          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, backgroundColor: '#F8FAFC' }}>
+            <Text style={{ fontSize: 48, marginBottom: 16 }}>⚠️</Text>
+            <Text style={{ fontSize: 16, textAlign: 'center', color: '#64748B', marginBottom: 8 }}>
+              {Platform.OS === 'web' ? 'Cette section a un souci sur le web. Utilise l\'app mobile pour y accéder.' : 'Une erreur s\'est produite.'}
+            </Text>
+          </View>
+        }
+      >
+        <Component {...props} />
+      </ErrorBoundary>
+    );
+  };
+}
 const ApprendreStack = createNativeStackNavigator();
 const JeuStack = createNativeStackNavigator();
 const CreerStack = createNativeStackNavigator();
@@ -245,16 +266,17 @@ export function MainTabs() {
   const { theme } = useTheme();
   const { t } = useTranslation();
   const TAB_CONFIG = [
-    { name: TAB_NAMES[0], component: HomeScreen, title: t.tabs.home, icon: '🏠', headerShown: true as const },
-    { name: TAB_NAMES[1], component: ApprendreStackNavigator, title: t.tabs.learn, icon: '📚', headerShown: false as const },
-    { name: TAB_NAMES[2], component: CreerStackNavigator, title: t.tabs.create, icon: '✏️', headerShown: false as const },
-    { name: TAB_NAMES[3], component: CreatureScreen, title: t.tabs.creature, icon: '🐣' },
-    { name: TAB_NAMES[4], component: ProfileStackNavigator, title: t.tabs.profile, icon: '👤', headerShown: false },
-    { name: TAB_NAMES[5], component: MedicalChatScreen, title: t.tabs.ai, icon: '🩺', headerShown: true as const, isAI: true },
+    { name: TAB_NAMES[0], component: withTabErrorBoundary(HomeScreen), title: t.tabs.home, icon: '🏠', headerShown: true as const },
+    { name: TAB_NAMES[1], component: withTabErrorBoundary(ApprendreStackNavigator), title: t.tabs.learn, icon: '📚', headerShown: false as const },
+    { name: TAB_NAMES[2], component: withTabErrorBoundary(CreerStackNavigator), title: t.tabs.create, icon: '✏️', headerShown: false as const },
+    { name: TAB_NAMES[3], component: withTabErrorBoundary(CreatureScreen), title: t.tabs.creature, icon: '🐣' },
+    { name: TAB_NAMES[4], component: withTabErrorBoundary(ProfileStackNavigator), title: t.tabs.profile, icon: '👤', headerShown: false },
+    { name: TAB_NAMES[5], component: withTabErrorBoundary(MedicalChatScreen), title: t.tabs.ai, icon: '🩺', headerShown: true as const, isAI: true },
   ] as const;
 
   return (
     <Tab.Navigator
+      lazy={Platform.OS === 'web'}
       screenOptions={{
         headerShown: true,
         headerStyle: { backgroundColor: theme.colors.surface },
