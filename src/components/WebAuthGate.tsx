@@ -12,6 +12,7 @@ import {
   Platform,
   KeyboardAvoidingView,
 } from 'react-native';
+import Constants from 'expo-constants';
 
 const STORAGE_KEY = 'app_web_unlocked';
 
@@ -31,12 +32,18 @@ function setStoredUnlock(): void {
   } catch {}
 }
 
+function getExpectedPassword(): string {
+  const fromEnv = process.env.EXPO_PUBLIC_APP_PASSWORD || '';
+  const fromConfig = Constants.expoConfig?.extra?.appPassword || '';
+  return fromEnv || fromConfig;
+}
+
 export function WebAuthGate({ children }: { children: React.ReactNode }) {
   const [unlocked, setUnlocked] = useState(false);
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
-  const expectedPassword = process.env.EXPO_PUBLIC_APP_PASSWORD || '';
+  const expectedPassword = getExpectedPassword();
 
   useEffect(() => {
     if (Platform.OS !== 'web') {
@@ -55,7 +62,7 @@ export function WebAuthGate({ children }: { children: React.ReactNode }) {
       setUnlocked(true);
       return;
     }
-    if (password === expectedPassword) {
+    if (password.trim() === expectedPassword.trim()) {
       setStoredUnlock();
       setUnlocked(true);
       setError('');

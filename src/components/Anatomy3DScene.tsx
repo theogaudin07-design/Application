@@ -13,7 +13,7 @@ interface Anatomy3DSceneProps {
   onSelectStructure: (s: AnatomyStructure | null) => void;
 }
 
-export function Anatomy3DScene(props: Anatomy3DSceneProps) {
+export function Anatomy3DScene(_props: Anatomy3DSceneProps) {
   return (
     <View style={[styles.wrap, styles.fallback]}>
       <Text style={styles.fallbackText}>🦴 Anatomie</Text>

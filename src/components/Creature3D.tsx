@@ -33,13 +33,11 @@ interface Creature3DProps {
 }
 
 export function Creature3D({ level, emojiFallback = '🐣', style }: Creature3DProps) {
-  // Emoji animé (3D désactivé sur web pour éviter les crashs)
   return (
     <View style={[styles.container, styles.fallback, style]}>
       <AnimatedCreatureEmoji emoji={emojiFallback} />
     </View>
   );
-
 }
 
 const styles = StyleSheet.create({
