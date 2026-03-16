@@ -15,7 +15,8 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.anonymous.Application",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "UIBackgroundModes": ["audio"]
       }
     },
     "android": {
@@ -35,15 +36,8 @@
       "expo-secure-store",
       "expo-asset",
       "expo-video",
-      [
-        "expo-notifications",
-        {
-          "icon": "./assets/icon.png",
-          "color": "#6366F1",
-          "sounds": []
-        }
-      ],
-      "expo-font"
+      "expo-font",
+      "expo-audio"
     ],
     "extra": {
       "eas": {

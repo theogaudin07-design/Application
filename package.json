@@ -7,9 +7,11 @@
     "download-videos": "node scripts/download-videos.js",
     "test": "jest",
     "start": "expo start --port 8083",
+    "start:tunnel": "expo start --tunnel --port 8083",
     "android": "expo start --android --port 8083",
     "ios": "expo start --ios --port 8083",
-    "web": "expo start --web --port 8083"
+    "web": "expo start --web --port 8083",
+    "build:web": "expo export -p web"
   },
   "dependencies": {
     "@expo-google-fonts/dm-sans": "^0.4.2",
@@ -24,6 +26,7 @@
     "@supabase/supabase-js": "^2.99.1",
     "expo": "~54.0.0",
     "expo-asset": "~12.0.12",
+    "expo-audio": "~1.1.1",
     "expo-document-picker": "~14.0.8",
     "expo-file-system": "~19.0.21",
     "expo-font": "~14.0.11",
@@ -31,7 +34,6 @@
     "expo-haptics": "~15.0.8",
     "expo-image-picker": "~17.0.10",
     "expo-linear-gradient": "^55.0.8",
-    "expo-notifications": "~0.32.16",
     "expo-pdf-text-extract": "^1.0.1",
     "expo-secure-store": "~15.0.8",
     "expo-sharing": "~14.0.8",

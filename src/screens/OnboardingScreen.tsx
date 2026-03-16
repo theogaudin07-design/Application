@@ -19,9 +19,7 @@ import {
   COUNTRIES,
   getLevelsForCountry,
 } from '../data/onboardingData';
-import { setupNotifications } from '../services/notificationService';
-
-type Step = 'welcome' | 'features' | 'language' | 'country' | 'level' | 'notifications';
+type Step = 'welcome' | 'features' | 'language' | 'country' | 'level';
 
 const REVIEW_HOURS = [8, 9, 12, 18, 20];
 
@@ -33,8 +31,6 @@ export function OnboardingScreen() {
   const [country, setCountry] = useState('');
   const [schoolLevel, setSchoolLevel] = useState('');
   const [reviewHour, setReviewHour] = useState(9);
-  const [notificationsEnabled, setNotificationsEnabled] = useState(false);
-
   const styles = createStyles(theme);
 
   const levels = country ? getLevelsForCountry(country) : [];
@@ -55,13 +51,6 @@ export function OnboardingScreen() {
 
   const handleLevelSelect = (id: string) => {
     setSchoolLevel(id);
-  };
-
-  const handleLevelNext = () => setStep('notifications');
-
-  const handleEnableNotifications = async () => {
-    const ok = await setupNotifications();
-    setNotificationsEnabled(ok);
   };
 
   const handleFinish = async () => {
@@ -85,7 +74,6 @@ export function OnboardingScreen() {
           {step === 'language' && '🌍 Choisis ta langue'}
           {step === 'country' && '📍 Choisis ton pays'}
           {step === 'level' && '📚 Choisis ton niveau'}
-          {step === 'notifications' && '🔔 Rappels'}
         </Text>
         <Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
           {step === 'welcome' && 'Flashcards, créature, chatbot IA — tout pour réviser efficacement'}
@@ -93,7 +81,6 @@ export function OnboardingScreen() {
           {step === 'language' && 'L\'app s\'adaptera à ta langue'}
           {step === 'country' && 'Pour afficher les bons niveaux scolaires'}
           {step === 'level' && 'Tout le contenu sera disponible'}
-          {step === 'notifications' && 'Active les rappels pour ne rien oublier'}
         </Text>
       </View>
 
@@ -211,25 +198,9 @@ export function OnboardingScreen() {
         </View>
       )}
 
-      {step === 'notifications' && (
-        <View style={styles.notifSection}>
-          <TouchableOpacity
-            style={[
-              styles.notifCard,
-              { backgroundColor: theme.colors.surface },
-              notificationsEnabled && { borderColor: theme.colors.primary, borderWidth: 2 },
-            ]}
-            onPress={handleEnableNotifications}
-          >
-            <Text style={styles.notifIcon}>{notificationsEnabled ? '🔔' : '🔕'}</Text>
-            <Text style={[styles.notifLabel, { color: theme.colors.text }]}>
-              {notificationsEnabled ? 'Rappels activés' : 'Activer les rappels'}
-            </Text>
-            <Text style={[styles.notifHint, { color: theme.colors.textSecondary }]}>
-              Cartes à réviser, série, défi quotidien
-            </Text>
-          </TouchableOpacity>
-          <Text style={[styles.hourLabel, { color: theme.colors.text }]}>Heure préférée</Text>
+      {step === 'level' && (
+        <View style={styles.hourSection}>
+          <Text style={[styles.hourLabel, { color: theme.colors.text }]}>Heure préférée pour les révisions</Text>
           <View style={styles.hourRow}>
             {REVIEW_HOURS.map((h) => (
               <TouchableOpacity
@@ -285,21 +256,8 @@ export function OnboardingScreen() {
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.finishBtn, { backgroundColor: theme.colors.primary }, !canFinish && { opacity: 0.5 }]}
-              onPress={canFinish ? handleLevelNext : undefined}
+              onPress={canFinish ? handleFinish : undefined}
               disabled={!canFinish}
-            >
-              <Text style={[styles.finishText, { color: theme.colors.buttonText }]}>Suivant →</Text>
-            </TouchableOpacity>
-          </>
-        )}
-        {step === 'notifications' && (
-          <>
-            <TouchableOpacity style={styles.backBtn} onPress={() => setStep('level')}>
-              <Text style={[styles.backText, { color: theme.colors.primary }]}>← Retour</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.finishBtn, { backgroundColor: theme.colors.primary, flex: 1 }]}
-              onPress={handleFinish}
             >
               <Text style={[styles.finishText, { color: theme.colors.buttonText }]}>C'est parti →</Text>
             </TouchableOpacity>
@@ -367,11 +325,7 @@ function createStyles(theme: { colors: Record<string, string> }) {
     featureText: { flex: 1 },
     featureTitle: { fontSize: 17, fontWeight: '700', marginBottom: 6 },
     featureDesc: { fontSize: 14, lineHeight: 20 },
-    notifSection: { marginBottom: 24 },
-    notifCard: { padding: 20, borderRadius: 16, marginBottom: 20 },
-    notifIcon: { fontSize: 32, marginBottom: 8 },
-    notifLabel: { fontSize: 17, fontWeight: '700' },
-    notifHint: { fontSize: 14, marginTop: 4 },
+    hourSection: { marginTop: 20, marginBottom: 24 },
     hourLabel: { fontSize: 16, fontWeight: '600', marginBottom: 12 },
     hourRow: { flexDirection: 'row', gap: 10 },
     hourBtn: { paddingHorizontal: 20, paddingVertical: 12, borderRadius: 12 },

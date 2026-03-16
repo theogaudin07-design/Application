@@ -24,6 +24,7 @@ import { AminoAcidStructureGameScreen } from '../screens/AminoAcidStructureGameS
 import { AminoAcidViewerScreen } from '../screens/AminoAcidViewerScreen';
 import { ThemeGamesScreen, type GameTheme } from '../screens/ThemeGamesScreen';
 import { BlockBlastRevisionScreen } from '../screens/BlockBlastRevisionScreen';
+import { AmbientSoundsScreen } from '../screens/AmbientSoundsScreen';
 import { DuelScreen } from '../screens/DuelScreen';
 import { CelluleScreen } from '../screens/CelluleScreen';
 import { OrdreScreen } from '../screens/OrdreScreen';
@@ -176,6 +177,7 @@ function ApprendreStackNavigator() {
       <ApprendreStack.Screen name="Pomodoro" component={PomodoroScreen} options={{ title: t.nav.pomodoro }} />
       <ApprendreStack.Screen name="Calendar" component={CalendarScreen} options={{ title: t.nav.calendar }} />
       <ApprendreStack.Screen name="Anatomy" component={AnatomyScreen} options={{ title: t.nav.anatomy }} />
+      <ApprendreStack.Screen name="AmbientSounds" component={AmbientSoundsScreen} options={{ title: t.learnHub.sounds }} />
       <ApprendreStack.Screen name="MedicalChat" component={MedicalChatScreen} options={{ title: t.nav.medicalChat }} />
       <ApprendreStack.Screen name="SocialHub" component={SocialHubScreen} options={{ title: t.nav.community }} />
       <ApprendreStack.Screen name="Jeux" component={JeuStackNavigator} options={{ headerShown: false }} />
@@ -212,6 +214,7 @@ function LearnHubScreen() {
     { id: 'Pomodoro', icon: '🍅', label: t.learnHub.pomodoro, desc: t.learnHub.pomodoroDesc, nav: 'Pomodoro' },
     { id: 'Calendar', icon: '📅', label: t.learnHub.calendar, desc: t.learnHub.calendarDesc, nav: 'Calendar' },
     { id: 'Anatomy', icon: '🦴', label: t.learnHub.anatomy, desc: t.learnHub.anatomyDesc, nav: 'Anatomy' },
+    { id: 'AmbientSounds', icon: '🎵', label: t.learnHub.sounds, desc: t.learnHub.soundsDesc, nav: 'AmbientSounds' },
     { id: 'MedicalChat', icon: '🩺', label: t.learnHub.medicalChat, desc: t.learnHub.medicalChatDesc, nav: 'MedicalChat' },
     { id: 'SocialHub', icon: '🌐', label: t.learnHub.community, desc: t.learnHub.communityDesc, nav: 'SocialHub' },
     { id: 'Jeux', icon: '🎮', label: t.learnHub.games, desc: t.learnHub.gamesDesc, nav: 'Jeux' },

@@ -21,9 +21,6 @@ import { Card } from '../components/Card';
 import { Button } from '../components/Button';
 import { CloseButton } from '../components/CloseButton';
 import { LANGUAGES, COUNTRIES, getLevelsForCountry } from '../data/onboardingData';
-import { setupNotifications } from '../services/notificationService';
-import * as Notifications from 'expo-notifications';
-
 const APP_LANGUAGES = [
   { code: 'fr', label: 'Français', flag: '🇫🇷' },
   { code: 'en', label: 'English', flag: '🇬🇧' },
@@ -43,12 +40,7 @@ export function SettingsScreen() {
   const [firstInterval, setFirstInterval] = useState(String(srsConfig.firstInterval));
   const [secondInterval, setSecondInterval] = useState(String(srsConfig.secondInterval));
   const [easyInterval, setEasyInterval] = useState(String(srsConfig.easyInterval ?? 2));
-  const [notifEnabled, setNotifEnabled] = useState<boolean | null>(null);
   const styles = createStyles(theme);
-
-  React.useEffect(() => {
-    Notifications.getPermissionsAsync().then(({ status }) => setNotifEnabled(status === 'granted'));
-  }, []);
 
   const lang = LANGUAGES.find((l) => l.code === preferences.language);
   const country = COUNTRIES.find((c) => c.code === preferences.country);
@@ -138,24 +130,6 @@ export function SettingsScreen() {
           {t.settings.unlockHint}
         </Text>
       </Card>
-
-      <TouchableOpacity
-        onPress={async () => {
-          hapticMedium();
-          const ok = await setupNotifications();
-          setNotifEnabled(ok);
-        }}
-      >
-        <Card style={styles.optionCard}>
-          <Text style={styles.optionLabel}>{t.settings.notifications}</Text>
-          <Text style={styles.optionValue}>
-            {notifEnabled === true ? `🔔 ${t.settings.notifOn}` : notifEnabled === false ? `🔕 ${t.settings.notifOff}` : `🔔 ${t.settings.notifEnable}`}
-          </Text>
-          <Text style={styles.optionHint}>
-            {t.settings.notifHint}
-          </Text>
-        </Card>
-      </TouchableOpacity>
 
       <Card style={styles.optionCard}>
         <Text style={styles.optionLabel}>{t.settings.accessibility}</Text>

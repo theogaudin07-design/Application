@@ -22,9 +22,11 @@ import { SRSConfigProvider } from './src/contexts/SRSConfigContext';
 import { ThemeProvider } from './src/contexts/ThemeContext';
 import { GamificationProvider } from './src/contexts/GamificationContext';
 import { AnatomyProgressProvider } from './src/contexts/AnatomyProgressContext';
+import { AmbientSoundProvider } from './src/contexts/AmbientSoundContext';
 import { CelebrationProvider } from './src/contexts/CelebrationContext';
 import { GamificationCelebrationListener } from './src/components/GamificationCelebrationListener';
 import { ErrorBoundary } from './src/components/ErrorBoundary';
+import { WebAuthGate } from './src/components/WebAuthGate';
 import { AppNavigator } from './src/navigation/AppNavigator';
 
 SplashScreen.preventAutoHideAsync();
@@ -53,6 +55,7 @@ export default function App() {
 
   return (
     <ErrorBoundary>
+    <WebAuthGate>
     <SafeAreaProvider>
     <GestureHandlerRootView style={{ flex: 1 }}>
     <AuthProvider>
@@ -60,6 +63,7 @@ export default function App() {
         <SRSConfigProvider>
           <ThemeProvider>
             <GamificationProvider>
+              <AmbientSoundProvider>
               <CelebrationProvider>
                 <GamificationCelebrationListener />
                 <AnatomyProgressProvider>
@@ -67,6 +71,7 @@ export default function App() {
                 <StatusBar style="auto" />
                 </AnatomyProgressProvider>
               </CelebrationProvider>
+              </AmbientSoundProvider>
             </GamificationProvider>
           </ThemeProvider>
         </SRSConfigProvider>
@@ -74,6 +79,7 @@ export default function App() {
     </AuthProvider>
     </GestureHandlerRootView>
     </SafeAreaProvider>
+    </WebAuthGate>
     </ErrorBoundary>
   );
 }
