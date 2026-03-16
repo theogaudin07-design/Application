@@ -1,48 +1,50 @@
-# Déploiement web (accès privé)
+# Déploiement Vercel
 
-## 1. Configurer le mot de passe
+## 1. Créer le projet sur Vercel
 
-Crée un fichier `.env` à la racine (copie `.env.example`) :
+1. Va sur [vercel.com](https://vercel.com) → connecte-toi avec GitHub
+2. **Add New** → **Project**
+3. Importe le repo `Application`
+4. **Framework Preset** : Other (ne pas changer)
+5. Les paramètres sont déjà dans `vercel.json` :
+   - Build : `npx expo export -p web`
+   - Output : `dist`
 
-```
-EXPO_PUBLIC_APP_PASSWORD=ton_mot_de_passe_secret
-```
+## 2. Variables d'environnement
 
-Choisis un mot de passe et partage-le uniquement avec ta co-fondatrice.
+Dans **Settings** → **Environment Variables**, ajoute :
 
-## 2. Déployer sur Vercel (gratuit)
+| Variable | Obligatoire | Description |
+|----------|-------------|--------------|
+| `EXPO_PUBLIC_APP_PASSWORD` | Oui | Mot de passe pour accéder à l'app (partage avec ta partenaire) |
+| `EXPO_PUBLIC_SUPABASE_URL` | Non | URL Supabase (si tu utilises l'auth/DB) |
+| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Non | Clé anonyme Supabase |
+| `EXPO_PUBLIC_OPENAI_API_KEY` | Non | Clé OpenAI (pour le chat médical IA) |
 
-### Option A : Via le site Vercel
+**Important** : Les variables `EXPO_PUBLIC_*` sont injectées au build. Redéploie après les avoir modifiées.
 
-1. Va sur [vercel.com](https://vercel.com) et connecte-toi (GitHub)
-2. "Add New" → "Project" → importe ton repo GitHub
-3. **Variables d'environnement** : ajoute `EXPO_PUBLIC_APP_PASSWORD` = ton mot de passe
-4. Build : `npx expo export -p web`
-5. Output : `dist`
-6. Deploy
+## 3. Node.js
 
-### Option B : Via la CLI
+Vercel utilise Node 18 par défaut (via `.nvmrc`). Si besoin : **Settings** → **General** → **Node.js Version** → 18.x
+
+## 4. Déployer
+
+- **Auto** : chaque push sur `main` déclenche un déploiement
+- **Manuel** : Deployments → Redeploy
+
+## 5. Partager avec ta partenaire
+
+Envoie-lui :
+- **URL** : `https://ton-projet.vercel.app`
+- **Mot de passe** : celui de `EXPO_PUBLIC_APP_PASSWORD`
+
+Elle peut ajouter l'URL à l'écran d'accueil (Safari → Partager → Sur l'écran d'accueil) pour un accès type app.
+
+## 6. Test local avant push
 
 ```bash
-npm i -g vercel
-vercel
+npm run build:web
+npx serve dist
 ```
 
-Quand demandé, ajoute la variable `EXPO_PUBLIC_APP_PASSWORD` dans le dashboard Vercel (Settings → Environment Variables).
-
-## 3. Partager l'accès
-
-Envoie l’URL Vercel (ex. `https://ton-app.vercel.app`) à ta co-fondatrice avec le mot de passe. Elle pourra :
-- Ouvrir l’URL sur son iPhone (Safari)
-- Entrer le mot de passe une fois par session
-- Ajouter à l’écran d’accueil pour un accès type app
-
-## 4. Test local
-
-```bash
-# Sans mot de passe (pas de gate)
-npm run web
-
-# Avec mot de passe (teste la gate)
-EXPO_PUBLIC_APP_PASSWORD=test npm run web
-```
+Puis ouvre http://localhost:3000
