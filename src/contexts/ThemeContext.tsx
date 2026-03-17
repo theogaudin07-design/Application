@@ -56,7 +56,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         setFontScaleState(parseFloat(scale) as FontScale);
       }
       if (contrast === 'true') setHighContrastState(true);
-      if (themeId && XP_THEMES[themeId]) setSelectedThemeIdState(themeId);
+      const validTheme = themeId && (XP_THEMES[themeId] || THEME_PALETTES.some((p) => p.id === themeId));
+      if (validTheme) setSelectedThemeIdState(themeId);
     });
   }, []);
 

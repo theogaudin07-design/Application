@@ -44,6 +44,7 @@ import { CreatureScreen } from '../screens/CreatureScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
 import { BoutiqueScreen } from '../screens/BoutiqueScreen';
+import { StatsScreen } from '../screens/StatsScreen';
 import { getHeaderTitleStyle } from '../theme/getHeaderStyle';
 import { typography } from '../theme/typography';
 import { ErrorBoundary } from '../components/ErrorBoundary';
@@ -160,6 +161,7 @@ function ProfileStackNavigator() {
         })}
       />
       <ProfileStack.Screen name="Settings" component={SettingsScreen} options={{ title: t.nav.settings }} />
+      <ProfileStack.Screen name="Stats" component={StatsScreen} options={{ title: t.profile.stats }} />
       <ProfileStack.Screen name="Boutique" component={BoutiqueScreen} options={{ title: t.nav.shop }} />
     </ProfileStack.Navigator>
   );
@@ -219,63 +221,125 @@ function ApprendreStackNavigator() {
   );
 }
 
-/** Hub Apprendre - accès aux flashcards, quiz, classroom, pomodoro, jeux */
+/** Hub Apprendre - catégories : Priorité (Classroom, Flashcards, Jeux) | Révision | Outils | Plus */
 function LearnHubScreen() {
   const { theme } = useTheme();
   const { t } = useTranslation();
   const navigation = useNavigation();
+  const nav = (name: string) => {
+    hapticSelection();
+    (navigation as any).navigate(name);
+  };
   const styles = StyleSheet.create({
     container: { flex: 1, padding: 24 },
-    title: { fontSize: theme.fontSize.xxl, fontFamily: typography.fontFamily.bold, color: theme.colors.text, marginBottom: 8 },
-    subtitle: { fontSize: theme.fontSize.sm, fontFamily: typography.fontFamily.regular, color: theme.colors.textSecondary, marginBottom: 24 },
-    grid: { gap: 12 },
+    title: { fontSize: theme.fontSize.xxl, fontFamily: typography.fontFamily.bold, color: theme.colors.text, marginBottom: 4 },
+    subtitle: { fontSize: theme.fontSize.sm, fontFamily: typography.fontFamily.regular, color: theme.colors.textSecondary, marginBottom: 20 },
+    sectionTitle: { fontSize: theme.fontSize.sm, fontFamily: typography.fontFamily.semiBold, color: theme.colors.textSecondary, marginTop: 20, marginBottom: 10, textTransform: 'uppercase', letterSpacing: 0.5 },
+    heroRow: { flexDirection: 'row', gap: 12, marginBottom: 4 },
+    heroCard: {
+      flex: 1,
+      padding: 14,
+      borderRadius: 16,
+      minHeight: 96,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    heroIcon: { fontSize: 26, marginBottom: 6 },
+    heroLabel: { fontFamily: typography.fontFamily.bold, fontSize: theme.fontSize.sm, color: '#fff', textAlign: 'center' },
     card: {
       flexDirection: 'row',
       alignItems: 'center',
-      padding: 20,
-      borderRadius: 16,
+      padding: 16,
+      borderRadius: 14,
       backgroundColor: theme.colors.surface,
-      marginBottom: 12,
+      marginBottom: 10,
     },
-    icon: { fontSize: theme.fontSize.xxxl, marginRight: 16 },
-    label: { fontFamily: typography.fontFamily.bold, color: theme.colors.text },
-    desc: { fontFamily: typography.fontFamily.regular, color: theme.colors.textSecondary, marginTop: 4 },
+    cardSmall: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      padding: 12,
+      borderRadius: 12,
+      backgroundColor: theme.colors.surfaceMuted,
+      marginBottom: 8,
+    },
+    icon: { fontSize: 24, marginRight: 14 },
+    iconSmall: { fontSize: 20, marginRight: 10 },
+    label: { fontFamily: typography.fontFamily.bold, color: theme.colors.text, fontSize: theme.fontSize.md },
+    labelSmall: { fontFamily: typography.fontFamily.medium, color: theme.colors.text, fontSize: theme.fontSize.sm },
+    desc: { fontFamily: typography.fontFamily.regular, color: theme.colors.textSecondary, fontSize: theme.fontSize.xs, marginTop: 2 },
   });
-  const items = [
-    { id: 'Flashcards', icon: '📚', label: t.learnHub.flashcards, desc: t.learnHub.flashcardsDesc, nav: 'Flashcards' },
-    { id: 'Quiz', icon: '📝', label: t.learnHub.quiz, desc: t.learnHub.quizDesc, nav: 'Quiz' },
-    { id: 'Exam', icon: '🏆', label: t.learnHub.exam, desc: t.learnHub.examDesc, nav: 'Exam' },
-    { id: 'StudySheets', icon: '📋', label: t.learnHub.studySheets, desc: t.learnHub.studySheetsDesc, nav: 'StudySheets' },
-    { id: 'Classroom', icon: '📺', label: t.learnHub.classroom, desc: t.learnHub.classroomDesc, nav: 'Classroom' },
-    { id: 'Pomodoro', icon: '🍅', label: t.learnHub.pomodoro, desc: t.learnHub.pomodoroDesc, nav: 'Pomodoro' },
-    { id: 'Calendar', icon: '📅', label: t.learnHub.calendar, desc: t.learnHub.calendarDesc, nav: 'Calendar' },
-    { id: 'Anatomy', icon: '🦴', label: t.learnHub.anatomy, desc: t.learnHub.anatomyDesc, nav: 'Anatomy' },
-    { id: 'AmbientSounds', icon: '🎵', label: t.learnHub.sounds, desc: t.learnHub.soundsDesc, nav: 'AmbientSounds' },
-    { id: 'MedicalChat', icon: '🩺', label: t.learnHub.medicalChat, desc: t.learnHub.medicalChatDesc, nav: 'MedicalChat' },
-    { id: 'SocialHub', icon: '🌐', label: t.learnHub.community, desc: t.learnHub.communityDesc, nav: 'SocialHub' },
-    { id: 'Jeux', icon: '🎮', label: t.learnHub.games, desc: t.learnHub.gamesDesc, nav: 'Jeux' },
+
+  const priorityItems = [
+    { icon: '📺', label: t.learnHub.classroom, nav: 'Classroom', color: theme.colors.primary },
+    { icon: '📚', label: t.learnHub.flashcards, nav: 'Flashcards', color: '#8B5CF6' },
+    { icon: '🎮', label: t.learnHub.games, nav: 'Jeux', color: theme.colors.secondary },
   ];
+  const revisionItems = [
+    { icon: '📝', label: t.learnHub.quiz, desc: t.learnHub.quizDesc, nav: 'Quiz' },
+    { icon: '🏆', label: t.learnHub.exam, desc: t.learnHub.examDesc, nav: 'Exam' },
+    { icon: '📋', label: t.learnHub.studySheets, desc: t.learnHub.studySheetsDesc, nav: 'StudySheets' },
+    { icon: '🍅', label: t.learnHub.pomodoro, desc: t.learnHub.pomodoroDesc, nav: 'Pomodoro' },
+    { icon: '📅', label: t.learnHub.calendar, desc: t.learnHub.calendarDesc, nav: 'Calendar' },
+  ];
+  const toolsItems = [
+    { icon: '🦴', label: t.learnHub.anatomy, desc: t.learnHub.anatomyDesc, nav: 'Anatomy' },
+    { icon: '📄', label: t.learnHub.quizPdf, desc: t.learnHub.quizPdfDesc || 'PDF → IA → quiz', nav: 'PDFQuizGenerator' },
+  ];
+  const moreItems = [
+    { icon: '🎵', label: t.learnHub.sounds, nav: 'AmbientSounds' },
+    { icon: '🩺', label: t.learnHub.medicalChat, nav: 'MedicalChat' },
+    { icon: '🌐', label: t.learnHub.community, nav: 'SocialHub' },
+  ];
+
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]} edges={['top']}>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 48 }}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 48 }} showsVerticalScrollIndicator={false}>
         <Text style={styles.title}>{t.learnHub.title}</Text>
         <Text style={styles.subtitle}>{t.learnHub.subtitle}</Text>
-        {items.map((item) => (
-          <TouchableOpacity
-            key={item.id}
-            style={styles.card}
-            onPress={() => {
-              hapticSelection();
-              (navigation as any).navigate(item.nav);
-            }}
-            activeOpacity={0.8}
-          >
+
+        {/* Priorité : Classroom, Flashcards, Jeux */}
+        <View style={styles.heroRow}>
+          {priorityItems.map((item) => (
+            <TouchableOpacity key={item.nav} style={[styles.heroCard, { backgroundColor: item.color }]} onPress={() => nav(item.nav)} activeOpacity={0.9}>
+              <Text style={styles.heroIcon}>{item.icon}</Text>
+              <Text style={styles.heroLabel} numberOfLines={2}>{item.label}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        {/* Révision */}
+        <Text style={styles.sectionTitle}>{t.learnHub.sectionRevision}</Text>
+        {revisionItems.map((item) => (
+          <TouchableOpacity key={item.nav} style={[styles.card, { borderLeftWidth: 4, borderLeftColor: theme.colors.primary }]} onPress={() => nav(item.nav)} activeOpacity={0.8}>
             <Text style={styles.icon}>{item.icon}</Text>
             <View style={{ flex: 1 }}>
-              <Text style={[styles.label, { fontSize: theme.fontSize.lg }]}>{item.label}</Text>
-              <Text style={[styles.desc, { fontSize: theme.fontSize.xs }]}>{item.desc}</Text>
+              <Text style={styles.label}>{item.label}</Text>
+              <Text style={styles.desc}>{item.desc}</Text>
             </View>
             <Text style={{ fontSize: theme.fontSize.lg, color: theme.colors.primary }}>→</Text>
+          </TouchableOpacity>
+        ))}
+
+        {/* Outils */}
+        <Text style={styles.sectionTitle}>{t.learnHub.sectionTools}</Text>
+        {toolsItems.map((item) => (
+          <TouchableOpacity key={item.nav} style={styles.card} onPress={() => nav(item.nav)} activeOpacity={0.8}>
+            <Text style={styles.icon}>{item.icon}</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.label}>{item.label}</Text>
+              <Text style={styles.desc}>{item.desc}</Text>
+            </View>
+            <Text style={{ fontSize: theme.fontSize.lg, color: theme.colors.textSecondary }}>→</Text>
+          </TouchableOpacity>
+        ))}
+
+        {/* Plus (compact) */}
+        <Text style={styles.sectionTitle}>{t.learnHub.sectionMore}</Text>
+        {moreItems.map((item) => (
+          <TouchableOpacity key={item.nav} style={styles.cardSmall} onPress={() => nav(item.nav)} activeOpacity={0.8}>
+            <Text style={styles.iconSmall}>{item.icon}</Text>
+            <Text style={styles.labelSmall}>{item.label}</Text>
+            <Text style={{ fontSize: theme.fontSize.sm, color: theme.colors.textSecondary }}>→</Text>
           </TouchableOpacity>
         ))}
       </ScrollView>

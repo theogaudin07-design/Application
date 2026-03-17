@@ -7,6 +7,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 const STORAGE_KEY = '@creature_stats';
 const STUDY_DATES_KEY = '@creature_study_dates';
 const DAILY_MINUTES_KEY = '@daily_minutes_history';
+const DAILY_HOURS_KEY = '@daily_hours_history';
 
 export interface CreatureStats {
   totalStudyMinutes: number;
@@ -112,6 +113,8 @@ export async function addStudyMinutes(minutes: number): Promise<CreatureStats> {
   await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
   await recordStudyDate(today);
   await recordDailyMinutes(today, dailyMinutes);
+  const hour = new Date().getHours();
+  await recordHourlyMinutes(today, hour, minutes);
   return normalized;
 }
 
@@ -144,7 +147,14 @@ export async function getStatsByPeriod(period: StatsPeriod): Promise<{ date: str
   const result: { date: string; minutes: number; label: string }[] = [];
 
   if (period === 'day') {
-    result.push({ date: today, minutes: hist[today] ?? 0, label: 'Aujourd\'hui' });
+    const hoursRaw = await AsyncStorage.getItem(DAILY_HOURS_KEY);
+    const hoursHist: Record<string, Record<string, number>> = hoursRaw ? JSON.parse(hoursRaw) : {};
+    const dayHours = hoursHist[today] ?? {};
+    for (let h = 0; h < 24; h++) {
+      const key = String(h);
+      const mins = dayHours[key] ?? 0;
+      result.push({ date: `${today}-${h}`, minutes: mins, label: `${h}h` });
+    }
     return result;
   }
 

@@ -16,6 +16,17 @@ function isDueFSRS(state: { due: string; reps?: number; state?: number }, now: D
   return new Date(state.due) <= now;
 }
 
+/** Compte les cartes déjà révisées (présentes dans les reviews) */
+export async function getCardsReviewedCount(): Promise<number> {
+  try {
+    const raw = await AsyncStorage.getItem(REVIEWS_KEY);
+    const reviews: Record<string, unknown> = raw ? JSON.parse(raw) : {};
+    return Object.keys(reviews).length;
+  } catch {
+    return 0;
+  }
+}
+
 /** Compte les cartes dues aujourd'hui (FSRS ou ancien format SM-2) */
 export async function getCardsDueCount(): Promise<number> {
   try {

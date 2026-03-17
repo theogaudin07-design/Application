@@ -155,6 +155,46 @@ export const EVOLUTIONARY_AVATAR_LINES: EvolutionaryLine[] = [
   },
 ];
 
+/** Avatars évolutifs premium (payants) - testables en mode démo */
+export const PREMIUM_AVATAR_LINES: EvolutionaryLine[] = [
+  {
+    id: 'phoenix',
+    label: 'Phénix',
+    xpRequired: 0,
+    stages: [
+      { emoji: '🪶', label: 'Plume' },
+      { emoji: '🔥', label: 'Flamme naissante' },
+      { emoji: '🦅', label: 'Phénix jeune' },
+      { emoji: '🐲', label: 'Phénix majestueux' },
+      { emoji: '✨', label: 'Renaissance' },
+    ],
+  },
+  {
+    id: 'cosmos',
+    label: 'Cosmos',
+    xpRequired: 0,
+    stages: [
+      { emoji: '🌑', label: 'Nébuleuse' },
+      { emoji: '⭐', label: 'Étoile' },
+      { emoji: '🌌', label: 'Galaxie' },
+      { emoji: '🪐', label: 'Planète' },
+      { emoji: '👽', label: 'Entité cosmique' },
+    ],
+  },
+  {
+    id: 'cristal',
+    label: 'Cristal',
+    xpRequired: 0,
+    stages: [
+      { emoji: '💎', label: 'Éclat' },
+      { emoji: '🔮', label: 'Cristal' },
+      { emoji: '✨', label: 'Prisme' },
+      { emoji: '👑', label: 'Couronne' },
+      { emoji: '🌟', label: 'Lumière pure' },
+    ],
+  },
+];
+
 const XP_PER_LEVEL = 100;
 const LEVEL_CAP = 99;
 
@@ -189,6 +229,7 @@ interface GamificationContextType extends GamificationState {
   selectAvatar: (id: string) => Promise<void>;
   selectEvolutionaryLine: (lineId: string) => Promise<void>;
   clearEvolutionaryLine: () => Promise<void>;
+  isPremiumLine: (lineId: string) => boolean;
   refreshFromStats: () => Promise<void>;
   /** TEST: Réinitialise tout l'XP (bonus + stats créature) */
   resetXpForTest: () => Promise<void>;
@@ -311,7 +352,8 @@ export function GamificationProvider({ children }: { children: React.ReactNode }
 
   const selectEvolutionaryLine = useCallback(
     async (lineId: string) => {
-      if (!EVOLUTIONARY_AVATAR_LINES.some((l) => l.id === lineId)) return;
+      const allLines = [...EVOLUTIONARY_AVATAR_LINES, ...PREMIUM_AVATAR_LINES];
+      if (!allLines.some((l) => l.id === lineId)) return;
       await AsyncStorage.setItem(SELECTED_EVOLUTIONARY_LINE_KEY, lineId);
       setState((s) => ({ ...s, selectedEvolutionaryLine: lineId }));
       await resetXpForAvatarTest(); // TEST: reset XP à chaque changement d'avatar
@@ -322,8 +364,10 @@ export function GamificationProvider({ children }: { children: React.ReactNode }
   const clearEvolutionaryLine = useCallback(async () => {
     await AsyncStorage.removeItem(SELECTED_EVOLUTIONARY_LINE_KEY);
     setState((s) => ({ ...s, selectedEvolutionaryLine: undefined }));
-    await resetXpForAvatarTest(); // TEST: reset XP à chaque changement d'avatar
+    await resetXpForAvatarTest();
   }, [resetXpForAvatarTest]);
+
+  const isPremiumLine = useCallback((lineId: string) => PREMIUM_AVATAR_LINES.some((l) => l.id === lineId), []);
 
   const resetXpForTest = useCallback(async () => {
     await AsyncStorage.multiRemove([
@@ -351,6 +395,7 @@ export function GamificationProvider({ children }: { children: React.ReactNode }
         selectAvatar,
         selectEvolutionaryLine,
         clearEvolutionaryLine,
+        isPremiumLine,
         refreshFromStats,
         resetXpForTest,
       }}

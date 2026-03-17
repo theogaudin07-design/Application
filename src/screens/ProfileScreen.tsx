@@ -78,6 +78,9 @@ export function ProfileScreen() {
       {/* Statistiques hebdomadaires */}
       <Card style={styles.statsCard}>
         <WeeklyStatsChart />
+        <TouchableOpacity onPress={() => navigation.navigate('Stats')} style={styles.statsLink}>
+          <Text style={[styles.statsLinkText, { color: theme.colors.primary }]}>Voir toutes les stats →</Text>
+        </TouchableOpacity>
       </Card>
 
       {/* Boutique */}
@@ -192,6 +195,8 @@ function createStyles(theme: { colors: Record<string, string>; fontFamily?: { re
     xpText: { fontSize: 18, fontFamily: f?.semiBold, marginBottom: 2 },
     levelText: { fontSize: 14 },
     statsCard: { marginBottom: 20 },
+    statsLink: { marginTop: 12, paddingVertical: 8, alignItems: 'center' },
+    statsLinkText: { fontSize: 14, fontFamily: f?.semiBold },
     badgesCard: {
       flexDirection: 'row',
       alignItems: 'center',

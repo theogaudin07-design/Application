@@ -11,6 +11,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../contexts/ThemeContext';
 
 const DURATION_MS = 3000;
+const BADGE_DURATION_MS = 2000; // Popup badge léger : plus court
 
 interface CelebrationOverlayProps {
   visible: boolean;
@@ -30,6 +31,7 @@ export function CelebrationOverlay({ visible, onClose, type, title, subtitle, ic
   const translateX = useRef(new Animated.Value(-80)).current;
   const progressWidth = useRef(new Animated.Value(0)).current;
 
+  const duration = type === 'badge' ? BADGE_DURATION_MS : DURATION_MS;
   useEffect(() => {
     if (visible) {
       scale.setValue(0);
@@ -38,16 +40,16 @@ export function CelebrationOverlay({ visible, onClose, type, title, subtitle, ic
       progressWidth.setValue(0);
       Animated.parallel([
         Animated.spring(scale, { toValue: 1, useNativeDriver: true, friction: 8, tension: 120 }),
-        Animated.timing(opacity, { toValue: 1, duration: 250, useNativeDriver: true }),
-        Animated.timing(translateX, { toValue: 0, duration: 350, useNativeDriver: true }),
+        Animated.timing(opacity, { toValue: 1, duration: 200, useNativeDriver: true }),
+        Animated.timing(translateX, { toValue: 0, duration: 280, useNativeDriver: true }),
       ]).start();
       Animated.timing(progressWidth, {
         toValue: 1,
-        duration: DURATION_MS,
+        duration,
         useNativeDriver: false,
       }).start(({ finished }) => finished && onClose());
     }
-  }, [visible, onClose]);
+  }, [visible, onClose, type]);
 
   const handlePress = () => {
     onClose();
@@ -62,11 +64,10 @@ export function CelebrationOverlay({ visible, onClose, type, title, subtitle, ic
 
   const displayIcon = icon ?? (type === 'badge' ? '🏆' : type === 'level' ? '⬆️' : '🎉');
 
+  const isBadge = type === 'badge';
   return (
     <View style={[StyleSheet.absoluteFill, styles.overlay]} pointerEvents="box-none">
-      {(type === 'badge' || type === 'level') && (
-        <ConfettiBurst visible={visible} duration={2200} />
-      )}
+      {!isBadge && (type === 'level' && <ConfettiBurst visible={visible} duration={2200} />)}
       {type === 'daily' && (
         <StarBurst visible={visible} duration={1800} />
       )}
@@ -78,21 +79,22 @@ export function CelebrationOverlay({ visible, onClose, type, title, subtitle, ic
         <Animated.View
           style={[
             styles.popup,
+            isBadge && styles.popupCompact,
             {
               backgroundColor: theme.colors.surface,
               borderColor: theme.colors.primary,
               transform: [{ scale }, { translateX }],
               ...Platform.select({
-                ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 12 },
-                android: { elevation: 8 },
+                ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: isBadge ? 0.1 : 0.2, shadowRadius: isBadge ? 6 : 12 },
+                android: { elevation: isBadge ? 4 : 8 },
               }),
             },
           ]}
         >
-          <Text style={styles.icon}>{displayIcon}</Text>
+          <Text style={[styles.icon, isBadge && styles.iconCompact]}>{displayIcon}</Text>
           <View style={styles.textCol}>
-            <Text style={[styles.title, { color: theme.colors.text }]} numberOfLines={1}>{title}</Text>
-            {subtitle && (
+            <Text style={[styles.title, isBadge && styles.titleCompact, { color: theme.colors.text }]} numberOfLines={1}>{title}</Text>
+            {subtitle && !isBadge && (
               <Text style={[styles.subtitle, { color: theme.colors.textSecondary }]} numberOfLines={1}>{subtitle}</Text>
             )}
             {type === 'badge' && (
@@ -139,6 +141,15 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     maxWidth: 300,
   },
+  popupCompact: {
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    maxWidth: 260,
+  },
+  iconCompact: { fontSize: 22 },
+  titleCompact: { fontSize: 13 },
   textCol: { flex: 1, minWidth: 0 },
   icon: { fontSize: 28, marginRight: 10 },
   title: { fontSize: 15, fontWeight: '700' },

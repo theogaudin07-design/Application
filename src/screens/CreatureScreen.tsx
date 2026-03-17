@@ -7,7 +7,7 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Modal, TextInput 
 import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../contexts/ThemeContext';
 import { useFocusEffect } from '@react-navigation/native';
-import { useGamification, EVOLUTIONARY_AVATAR_LINES } from '../contexts/GamificationContext';
+import { useGamification, EVOLUTIONARY_AVATAR_LINES, PREMIUM_AVATAR_LINES } from '../contexts/GamificationContext';
 import { Card } from '../components/Card';
 import { Button } from '../components/Button';
 import { Creature3D } from '../components/Creature3D';
@@ -86,7 +86,7 @@ export function CreatureScreen() {
 
   /** Évolution : lignée sélectionnée en boutique (mode test) ou poussin par défaut */
   const line =
-    EVOLUTIONARY_AVATAR_LINES.find((l) => l.id === selectedEvolutionaryLine) ?? EVOLUTIONARY_AVATAR_LINES[0];
+    [...EVOLUTIONARY_AVATAR_LINES, ...PREMIUM_AVATAR_LINES].find((l) => l.id === selectedEvolutionaryLine) ?? EVOLUTIONARY_AVATAR_LINES[0];
   const stages = line.stages;
   const evolutionIndex = Math.min(Math.max(0, level - 1), stages.length - 1);
   const displayEmoji = stages[evolutionIndex].emoji;
