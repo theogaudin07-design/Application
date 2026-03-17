@@ -44,10 +44,11 @@ export function resetQuestionIndex() {
   questionIndex = 0;
 }
 
+import { loadQuestionsFromDocuments } from '../services/blockblastQuestions';
+
 /** Charge les questions des documents en arrière-plan (appelé au montage du jeu) */
 export async function preloadDocumentQuestions(): Promise<void> {
   try {
-    const { loadQuestionsFromDocuments } = await import('../services/blockblastQuestions');
     const docs = await loadQuestionsFromDocuments();
     setDocumentQuestions(docs.map((q) => ({ id: q.id, question: q.question, options: q.options, correctIndex: q.correctIndex, explanation: q.explanation })));
   } catch {

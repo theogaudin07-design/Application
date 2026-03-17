@@ -1,7 +1,7 @@
 /**
  * Point d'entrée de l'application
  * Fournit les providers (Auth, Thème) et la navigation
- * Typographie premium Lexend
+ * Typographie premium DM Sans
  */
 import React from 'react';
 import { View, ActivityIndicator, StyleSheet, Platform } from 'react-native';

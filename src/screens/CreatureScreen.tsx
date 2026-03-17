@@ -2,7 +2,7 @@
  * Ma Créature - Gamification premium
  * XP, niveaux, badges, défis quotidien/hebdo, avatars, évolution
  */
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Modal, TextInput } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../contexts/ThemeContext';
@@ -57,6 +57,9 @@ export function CreatureScreen() {
   const [challengeInput, setChallengeInput] = useState('');
   const [dailyInput, setDailyInput] = useState('');
   const [dailyTarget, setDailyTarget] = useState(30);
+  const [justFed, setJustFed] = useState(false);
+  const [justLevelUp, setJustLevelUp] = useState(false);
+  const prevLevelRef = useRef(1);
 
   const loadStats = useCallback(async () => {
     const s = await getCreatureStats();
@@ -65,6 +68,12 @@ export function CreatureScreen() {
     setStreak(str);
     setDailyTarget(s.dailyChallengeMinutes ?? 30);
     refreshFromStats();
+    const newLevel = s.level ?? 1;
+    if (newLevel > prevLevelRef.current) {
+      setJustLevelUp(true);
+      setTimeout(() => setJustLevelUp(false), 1200);
+    }
+    prevLevelRef.current = newLevel;
   }, [refreshFromStats]);
 
   useEffect(() => {
@@ -122,6 +131,8 @@ export function CreatureScreen() {
           emojiFallback={displayEmoji}
           style={styles.creature3D}
           selectedLineId={selectedEvolutionaryLine}
+          celebrateFeed={justFed}
+          celebrateLevelUp={justLevelUp}
         />
         <View style={styles.feedRow}>
           <View style={[styles.sandwichBadge, { backgroundColor: theme.colors.surfaceMuted }]}>
@@ -133,6 +144,8 @@ export function CreatureScreen() {
               const next = await feedCreature();
               if (next) {
                 hapticSuccess();
+                setJustFed(true);
+                setTimeout(() => setJustFed(false), 800);
                 loadStats();
               }
             }}

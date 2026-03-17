@@ -40,3 +40,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Projet externe (BlockBlast intégré dans src/games/blockblast/)
+/Brain-Blox-main/

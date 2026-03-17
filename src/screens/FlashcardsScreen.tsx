@@ -29,7 +29,13 @@ import {
   isEmptyState,
 } from '../hooks/useSpacedRepetition';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { loadCustomDecks, saveCustomDecks, generateId } from '../services/flashcardStorage';
+import {
+  loadCustomDecks,
+  saveCustomDecks,
+  generateId,
+  shareDeck,
+  parseImportedDeck,
+} from '../services/flashcardStorage';
 import {
   loadFlashcardFolders,
   createFlashcardFolder,
@@ -39,6 +45,8 @@ import {
 } from '../services/flashcardFolderStorage';
 import { generateFlashcardsWithAI } from '../services/flashcardAI';
 import { addCorrectAnswers, addStudyMinutes, addSandwich } from '../services/creatureStats';
+import * as DocumentPicker from 'expo-document-picker';
+import * as FileSystem from 'expo-file-system/legacy';
 import { hapticSuccess, hapticLight } from '../utils/haptics';
 import { useNavigation } from '@react-navigation/native';
 import { formatInterval } from '../hooks/useSpacedRepetition';
@@ -205,6 +213,33 @@ export function FlashcardsScreen() {
 
   const isCustomDeck = (deck: FlashcardDeck) => deck.id.startsWith('custom-');
 
+  const handleImportDeck = async () => {
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: 'application/json',
+        copyToCacheDirectory: true,
+      });
+      if (result.canceled) return;
+      const uri = result.assets[0].uri;
+      const content = await FileSystem.readAsStringAsync(uri, {
+        encoding: FileSystem.EncodingType.UTF8,
+      });
+      const imported = parseImportedDeck(content);
+      if (!imported) {
+        Alert.alert('Import échoué', 'Le fichier n\'est pas un deck valide.');
+        return;
+      }
+      imported.folderId = currentFolderId === 'root' ? null : currentFolderId;
+      const custom = await loadCustomDecks();
+      await saveCustomDecks([...custom, imported]);
+      setDecks((prev) => [...prev, imported]);
+      hapticSuccess();
+      Alert.alert('Deck importé', `"${imported.title}" (${imported.cards.length} cartes) a été ajouté.`);
+    } catch (e) {
+      Alert.alert('Import échoué', 'Impossible de lire le fichier.');
+    }
+  };
+
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]} edges={['left', 'right']}>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.breadcrumb} contentContainerStyle={styles.breadcrumbContent}>
@@ -324,6 +359,17 @@ export function FlashcardsScreen() {
             Manuel ou avec IA
           </Text>
         </TouchableOpacity>
+        <TouchableOpacity
+          activeOpacity={0.8}
+          onPress={handleImportDeck}
+          style={[styles.addDeckCard, { borderColor: theme.colors.secondary, borderStyle: 'dashed' }]}
+        >
+          <Text style={[styles.addDeckIcon, { color: theme.colors.secondary }]}>📥</Text>
+          <Text style={[styles.addDeckText, { color: theme.colors.secondary }]}>Importer un deck</Text>
+          <Text style={[styles.addDeckHint, { color: theme.colors.textSecondary }]}>
+            Fichier .json
+          </Text>
+        </TouchableOpacity>
       </View>
 
       <DeckDetailModal
@@ -334,6 +380,7 @@ export function FlashcardsScreen() {
           setSelectedDeckForDetail(null);
         }}
         onStartSession={(deck) => startSession(deck)}
+        onExportDeck={shareDeck}
         onEditDeck={async (deck) => {
           if (isCustomDeck(deck)) {
             setDeckToEdit(deck);
@@ -427,6 +474,7 @@ interface DeckDetailModalProps {
   deck: FlashcardDeck | null;
   onClose: () => void;
   onStartSession: (deck: FlashcardDeck) => void;
+  onExportDeck: (deck: FlashcardDeck) => Promise<boolean>;
   onEditDeck: (deck: FlashcardDeck) => void;
   onDeckUpdated: (deck: FlashcardDeck) => void;
   onDeleteDeck: (deckId: string) => void;
@@ -440,6 +488,7 @@ function DeckDetailModal({
   deck,
   onClose,
   onStartSession,
+  onExportDeck,
   onEditDeck,
   onDeckUpdated,
   onDeleteDeck,
@@ -459,6 +508,7 @@ function DeckDetailModal({
   const [newBack, setNewBack] = useState('');
   const [newExample, setNewExample] = useState('');
   const [cardFlipped, setCardFlipped] = useState(false);
+  const [menuVisible, setMenuVisible] = useState(false);
 
   React.useEffect(() => {
     if (visible && deck) {
@@ -470,6 +520,7 @@ function DeckDetailModal({
       setNewBack('');
       setNewExample('');
       setCardFlipped(false);
+      setMenuVisible(false);
       loadReviews().then((reviews) => {
         setMasteryStats(computeDeckMasteryStats(deck.cards, reviews));
       });
@@ -550,28 +601,60 @@ function DeckDetailModal({
           <Text style={[styles.modalTitle, { color: theme.colors.text }]} numberOfLines={1}>{displayDeck?.title}</Text>
           <CloseButton onPress={onClose} color={theme.colors.primary} />
         </View>
+        {menuVisible && (
+          <>
+            <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={() => setMenuVisible(false)} />
+            <View style={[styles.deckMenu, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
+              <TouchableOpacity
+                style={styles.deckMenuItem}
+                onPress={async () => {
+                  setMenuVisible(false);
+                  const ok = await onExportDeck(displayDeck!);
+                  if (!ok) Alert.alert('Partage', 'Impossible de partager sur cet appareil.');
+                }}
+              >
+                <Text style={[styles.deckMenuItemText, { color: theme.colors.text }]}>📤 Exporter / Partager</Text>
+              </TouchableOpacity>
+              {isCustomDeck(deck) ? (
+                <TouchableOpacity
+                  style={styles.deckMenuItem}
+                  onPress={() => {
+                    setMenuVisible(false);
+                    onEditDeck(displayDeck!);
+                  }}
+                >
+                  <Text style={[styles.deckMenuItemText, { color: theme.colors.text }]}>✏️ Modifier le paquet</Text>
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  style={styles.deckMenuItem}
+                  onPress={() => {
+                    setMenuVisible(false);
+                    onEditDeck(displayDeck!);
+                  }}
+                >
+                  <Text style={[styles.deckMenuItemText, { color: theme.colors.text }]}>📋 Dupliquer pour modifier</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          </>
+        )}
         <Text style={[styles.deckDetailDesc, { color: theme.colors.textSecondary }]}>{displayDeck?.description}</Text>
+        <View style={styles.menuTriggerRow}>
+          <TouchableOpacity
+            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+            onPress={() => setMenuVisible((v) => !v)}
+            style={[styles.menuTriggerBtn, { backgroundColor: theme.colors.border + '40' }]}
+          >
+            <Text style={[styles.menuTriggerText, { color: theme.colors.text }]}>⋮</Text>
+          </TouchableOpacity>
+        </View>
         <Button
           title="▶ Commencer la session"
           onPress={() => onStartSession(displayDeck!)}
           variant="primary"
           style={styles.deckDetailStartBtn}
         />
-        {isCustomDeck(deck) ? (
-          <TouchableOpacity
-            style={[styles.deckDetailEditBtn, { borderColor: theme.colors.primary }]}
-            onPress={() => onEditDeck(displayDeck!)}
-          >
-            <Text style={[styles.deckDetailEditText, { color: theme.colors.primary }]}>✏️ Modifier le paquet</Text>
-          </TouchableOpacity>
-        ) : (
-          <TouchableOpacity
-            style={[styles.deckDetailEditBtn, { borderColor: theme.colors.secondary }]}
-            onPress={() => onEditDeck(displayDeck!)}
-          >
-            <Text style={[styles.deckDetailEditText, { color: theme.colors.secondary }]}>📋 Dupliquer pour modifier</Text>
-          </TouchableOpacity>
-        )}
 
         {masteryStats && masteryStats.total > 0 && (
           <View style={styles.deckDetailProgressSection}>
@@ -1459,12 +1542,16 @@ function createStyles(theme: ReturnType<typeof useTheme>['theme']) {
     addDeckText: { fontSize: 16, fontWeight: '700', marginTop: 8 },
     addDeckHint: { fontSize: 12, marginTop: 4 },
     modalContainer: { flex: 1, padding: 24 },
-    modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, paddingHorizontal: 4 },
+    modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 4 },
     modalTitle: { fontSize: 20, fontWeight: '700', flex: 1, marginRight: 12 },
-    deckDetailDesc: { fontSize: 15, marginBottom: 20, color: theme.colors.textSecondary },
+    menuTriggerRow: { flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 8 },
+    menuTriggerBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+    menuTriggerText: { fontSize: 20, fontWeight: '700' },
+    deckMenu: { position: 'absolute', top: 100, right: 24, minWidth: 200, borderRadius: 12, borderWidth: 1, paddingVertical: 6, zIndex: 1000, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.15, shadowRadius: 12, elevation: 8 },
+    deckMenuItem: { paddingVertical: 12, paddingHorizontal: 16 },
+    deckMenuItemText: { fontSize: 15, fontWeight: '500' },
+    deckDetailDesc: { fontSize: 15, marginBottom: 12, color: theme.colors.textSecondary },
     deckDetailStartBtn: { marginBottom: 12 },
-    deckDetailEditBtn: { padding: 14, borderRadius: 12, borderWidth: 2, alignItems: 'center', marginBottom: 20 },
-    deckDetailEditText: { fontSize: 16, fontWeight: '600' },
     deckDetailProgressSection: { marginBottom: 20 },
     deckDetailProgressTitle: { fontSize: 14, fontWeight: '600', marginBottom: 8 },
     deckDetailProgressBar: { height: 10, borderRadius: 5, flexDirection: 'row', overflow: 'hidden' },

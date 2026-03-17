@@ -1,6 +1,6 @@
 /**
  * Brain Blast Révision - Jeu de blocs puzzle avec quiz intégré
- * Intégré depuis Brain-Blox, thème adapté à l'application
+ * Composants: src/games/blockblast/
  */
 import React, { useEffect, useRef, useState } from 'react';
 import {

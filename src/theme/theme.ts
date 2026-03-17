@@ -1,19 +1,14 @@
 /**
  * Thème global - Espacements, rayons, typographie premium
+ * spacing partagé avec designTokens pour éviter duplication
  */
 
 import type { ThemeColors } from './colors';
 import { lightColors, darkColors } from './colors';
 import { typography } from './typography';
+import { spacing as designSpacing } from './designTokens';
 
-export const spacing = {
-  xs: 4,
-  sm: 8,
-  md: 16,
-  lg: 24,
-  xl: 32,
-  xxl: 48,
-} as const;
+export const spacing = designSpacing;
 
 export const borderRadius = {
   sm: 8,

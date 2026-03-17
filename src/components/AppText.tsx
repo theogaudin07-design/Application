@@ -1,22 +1,47 @@
 /**
- * AppText - Texte avec typographie premium (DM Sans)
- * Utilise la police du thème par défaut
+ * AppText - Typographie homogène et attrayante (DM Sans)
+ * Variantes prédéfinies pour cohérence visuelle dans toute l'app
  */
 import React from 'react';
 import { Text as RNText, TextProps } from 'react-native';
 import { useTheme } from '../contexts/ThemeContext';
+import { typography } from '../theme/typography';
+
+type Variant = 'h1' | 'h2' | 'h3' | 'body' | 'bodySmall' | 'caption' | 'label' | 'button';
+
+interface AppTextProps extends Omit<TextProps, 'style'> {
+  variant?: Variant;
+  color?: string;
+  style?: TextProps['style'];
+  children: React.ReactNode;
+}
+
+const variantStyles = {
+  h1: { fontFamily: typography.fontFamily.bold, fontSize: 28, letterSpacing: -0.5, lineHeight: 34 },
+  h2: { fontFamily: typography.fontFamily.bold, fontSize: 24, letterSpacing: -0.3, lineHeight: 30 },
+  h3: { fontFamily: typography.fontFamily.semiBold, fontSize: 20, lineHeight: 26 },
+  body: { fontFamily: typography.fontFamily.regular, fontSize: 16, lineHeight: 24 },
+  bodySmall: { fontFamily: typography.fontFamily.regular, fontSize: 14, lineHeight: 20 },
+  caption: { fontFamily: typography.fontFamily.regular, fontSize: 12, lineHeight: 16 },
+  label: { fontFamily: typography.fontFamily.medium, fontSize: 14, lineHeight: 20 },
+  button: { fontFamily: typography.fontFamily.semiBold, fontSize: 16 },
+} as const;
 
 export function AppText({
+  variant = 'body',
+  color,
   style,
   children,
   ...props
-}: TextProps) {
+}: AppTextProps) {
   const { theme } = useTheme();
-  const fontFamily = (theme as { fontFamily?: { regular: string } }).fontFamily?.regular ?? undefined;
+  const baseStyle = variantStyles[variant];
+  const textColor = color ?? theme.colors.text;
 
   return (
     <RNText
-      style={[fontFamily && { fontFamily }, style]}
+      style={[baseStyle, { color: textColor }, style]}
+      allowFontScaling={true}
       {...props}
     >
       {children}
@@ -24,35 +49,17 @@ export function AppText({
   );
 }
 
-/** Variantes prédéfinies */
-export const textStyles = {
-  h1: (theme: { fontFamily?: { bold: string }; colors?: { text: string } }) => ({
-    fontFamily: theme.fontFamily?.bold,
-    fontSize: 28,
-    letterSpacing: -0.5,
-    color: theme.colors?.text,
-  }),
-  h2: (theme: { fontFamily?: { bold: string }; colors?: { text: string } }) => ({
-    fontFamily: theme.fontFamily?.bold,
-    fontSize: 24,
-    letterSpacing: -0.3,
-    color: theme.colors?.text,
-  }),
-  h3: (theme: { fontFamily?: { semiBold: string }; colors?: { text: string } }) => ({
-    fontFamily: theme.fontFamily?.semiBold,
-    fontSize: 20,
-    color: theme.colors?.text,
-  }),
-  body: (theme: { fontFamily?: { regular: string }; colors?: { text: string } }) => ({
-    fontFamily: theme.fontFamily?.regular,
-    fontSize: 16,
-    lineHeight: 24,
-    color: theme.colors?.text,
-  }),
-  caption: (theme: { fontFamily?: { regular: string }; colors?: { textSecondary: string } }) => ({
-    fontFamily: theme.fontFamily?.regular,
-    fontSize: 12,
-    lineHeight: 16,
-    color: theme.colors?.textSecondary,
-  }),
-};
+/** Style pour texte secondaire (couleur textSecondary du thème) */
+export function AppTextSecondary({
+  variant = 'caption',
+  style,
+  children,
+  ...props
+}: Omit<AppTextProps, 'color'>) {
+  const { theme } = useTheme();
+  return (
+    <AppText variant={variant} color={theme.colors.textSecondary} style={style} {...props}>
+      {children}
+    </AppText>
+  );
+}

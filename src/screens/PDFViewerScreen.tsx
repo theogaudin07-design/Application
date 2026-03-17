@@ -21,6 +21,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { WebView } from 'react-native-webview';
 import * as Sharing from 'expo-sharing';
+import * as FileSystem from 'expo-file-system/legacy';
 import { useTheme } from '../contexts/ThemeContext';
 import {
   getDocumentById,
@@ -66,7 +67,6 @@ async function getPdfBase64(uri: string): Promise<string> {
       return '';
     }
   }
-  const FileSystem = await import('expo-file-system/legacy');
   const { EncodingType, cacheDirectory, copyAsync, deleteAsync } = FileSystem;
   let readUri = uri;
   if (Platform.OS === 'android' && uri.startsWith('content://')) {

@@ -8,9 +8,10 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Platform,
   Animated,
 } from 'react-native';
+import { AppText, AppTextSecondary } from '../components/AppText';
+import { shadows } from '../theme/designTokens';
 import { useTheme } from '../contexts/ThemeContext';
 import { useTranslation } from '../hooks/useTranslation';
 import { useAuth } from '../contexts/AuthContext';
@@ -142,13 +143,11 @@ export function HomeScreen() {
       showsVerticalScrollIndicator={false}
     >
       <View style={[styles.hero, { backgroundColor: theme.colors.primary + '08', borderRadius: 24, padding: 24, marginBottom: 20 }]}>
-        <Text style={[styles.greeting, { color: theme.colors.textSecondary }]}>{greeting} 👋</Text>
-        <Text style={[styles.title, { color: theme.colors.text }]}>
+        <AppTextSecondary variant="bodySmall" style={styles.greeting}>{greeting} 👋</AppTextSecondary>
+        <AppText variant="h1" color={theme.colors.text} style={styles.title}>
           {firstName ? `${firstName}, ` : ''}{t.home.readyToRevise}
-        </Text>
-        <Text style={[styles.tagline, { color: theme.colors.textSecondary }]}>
-          {t.home.tagline} ✨
-        </Text>
+        </AppText>
+        <AppTextSecondary variant="bodySmall" style={styles.tagline}>{t.home.tagline} ✨</AppTextSecondary>
       </View>
 
       {/* Créature affamée */}
@@ -160,8 +159,8 @@ export function HomeScreen() {
         >
           <Text style={styles.cardsDueIcon}>🥚</Text>
           <View style={styles.cardsDueText}>
-            <Text style={styles.cardsDueTitle}>{t.home.creatureHungry}</Text>
-            <Text style={styles.cardsDueSub}>{t.home.creatureHungryAction}</Text>
+            <AppText variant="body" color="#fff" style={styles.cardsDueTitle}>{t.home.creatureHungry}</AppText>
+            <AppText variant="caption" color="rgba(255,255,255,0.9)" style={styles.cardsDueSub}>{t.home.creatureHungryAction}</AppText>
           </View>
         </TouchableOpacity>
       )}
@@ -175,8 +174,8 @@ export function HomeScreen() {
         >
           <Text style={styles.cardsDueIcon}>📚</Text>
           <View style={styles.cardsDueText}>
-            <Text style={styles.cardsDueTitle}>{cardsDue} {cardsDue > 1 ? t.home.cardsToReviewMany : t.home.cardsToReviewOne}</Text>
-            <Text style={styles.cardsDueSub}>{t.home.tapToStart}</Text>
+            <AppText variant="body" color="#fff" style={styles.cardsDueTitle}>{cardsDue} {cardsDue > 1 ? t.home.cardsToReviewMany : t.home.cardsToReviewOne}</AppText>
+            <AppText variant="caption" color="rgba(255,255,255,0.9)" style={styles.cardsDueSub}>{t.home.tapToStart}</AppText>
           </View>
         </TouchableOpacity>
       )}
@@ -209,12 +208,12 @@ export function HomeScreen() {
       </View>
 
       {/* Défi quotidien */}
-      <View style={[styles.dailyCard, { backgroundColor: theme.colors.surface }]}>
+      <View style={[styles.dailyCard, { backgroundColor: theme.colors.surface, ...shadows.sm }]}>
         <Text style={styles.dailyIcon}>🎯</Text>
         <View style={styles.dailyContent}>
-          <Text style={[styles.dailyTitle, { color: theme.colors.text }]}>
+          <AppText variant="label" color={theme.colors.text} style={styles.dailyTitle}>
             {t.home.dailyChallenge} {dailyCurrent} / {dailyTarget} min
-          </Text>
+          </AppText>
           <View style={[styles.dailyBar, { backgroundColor: theme.colors.surfaceMuted }]}>
             <View
               style={[
@@ -223,13 +222,13 @@ export function HomeScreen() {
               ]}
             />
           </View>
-          <Text style={[styles.dailyHint, { color: theme.colors.textSecondary }]}>
+          <AppTextSecondary variant="caption" style={styles.dailyHint}>
             {dailyCurrent >= dailyTarget
               ? `${t.home.dailyTargetReached} 🎉`
               : dailyRemaining > 0
                 ? `${t.home.dailyRemaining} ${dailyRemaining} ${t.home.dailyMinLeft}`
                 : t.home.dailyDefinedIn}
-          </Text>
+          </AppTextSecondary>
         </View>
       </View>
 
@@ -252,7 +251,7 @@ export function HomeScreen() {
         </View>
       </View>
 
-      <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>{t.home.quickAccess}</Text>
+      <AppText variant="h3" color={theme.colors.text} style={styles.sectionTitle}>{t.home.quickAccess}</AppText>
       <View style={styles.actionsGrid}>
         {[
           { id: 'apprendre', tab: 'Apprendre', icon: '📚', label: t.home.learn, desc: t.home.learnDesc, color: '#6366F1' },
@@ -269,10 +268,7 @@ export function HomeScreen() {
               {
                 backgroundColor: theme.colors.surface,
                 borderLeftColor: action.color,
-                ...Platform.select({
-                  ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.06, shadowRadius: 8 },
-                  android: { elevation: 4 },
-                }),
+                ...shadows.sm,
               },
             ]}
           >
@@ -280,8 +276,8 @@ export function HomeScreen() {
               <Text style={styles.actionIcon}>{action.icon}</Text>
             </View>
             <View style={styles.actionTextWrap}>
-              <Text style={[styles.actionLabel, { color: theme.colors.text }]}>{action.label}</Text>
-              <Text style={[styles.actionDesc, { color: theme.colors.textSecondary }]}>{action.desc}</Text>
+              <AppText variant="label" color={theme.colors.text} style={styles.actionLabel}>{action.label}</AppText>
+              <AppTextSecondary variant="caption" style={styles.actionDesc}>{action.desc}</AppTextSecondary>
             </View>
             <Text style={[styles.actionArrow, { color: action.color }]}>→</Text>
           </TouchableOpacity>
@@ -293,23 +289,21 @@ export function HomeScreen() {
         onPress={() => handleAction('Apprendre')}
         style={[styles.cta, { backgroundColor: theme.colors.primary }]}
       >
-        <Text style={styles.ctaText}>{t.home.startRevision}</Text>
-        <Text style={styles.ctaSubtext}>{t.home.ctaSubtext}</Text>
+        <AppText variant="button" color={theme.colors.buttonText} style={styles.ctaText}>{t.home.startRevision}</AppText>
+        <AppText variant="caption" color="rgba(255,255,255,0.85)" style={styles.ctaSubtext}>{t.home.ctaSubtext}</AppText>
       </TouchableOpacity>
     </ScrollView>
   );
 }
 
-function createStyles(theme: { colors: Record<string, string>; fontFamily?: { regular: string; medium: string; semiBold: string; bold: string }; fontSize?: Record<string, number> }) {
-  const font = theme.fontFamily;
-  const fs = theme.fontSize ?? { sm: 14, md: 16, lg: 18, xl: 20, xxl: 26 };
+function createStyles(theme: { colors: Record<string, string> }) {
   return StyleSheet.create({
     container: { flex: 1 },
     content: { padding: 24, paddingBottom: 48 },
     hero: { marginBottom: 20 },
-    greeting: { fontSize: fs.sm, fontFamily: font?.medium, marginTop: 4 },
-    title: { fontSize: fs.xxl, fontFamily: font?.bold, marginTop: 4, letterSpacing: -0.3 },
-    tagline: { fontSize: fs.sm, fontFamily: font?.regular, marginTop: 8 },
+    greeting: { marginTop: 4 },
+    title: { marginTop: 4 },
+    tagline: { marginTop: 8 },
     cardsDueCard: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -319,8 +313,8 @@ function createStyles(theme: { colors: Record<string, string>; fontFamily?: { re
     },
     cardsDueIcon: { fontSize: 32, marginRight: 16 },
     cardsDueText: { flex: 1 },
-    cardsDueTitle: { fontSize: fs.lg, fontFamily: font?.bold, color: '#fff' },
-    cardsDueSub: { fontSize: fs.sm, color: 'rgba(255,255,255,0.9)', marginTop: 2 },
+    cardsDueTitle: {},
+    cardsDueSub: { marginTop: 2 },
     streakCard: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -331,8 +325,8 @@ function createStyles(theme: { colors: Record<string, string>; fontFamily?: { re
     },
     streakIcon: { fontSize: 32, marginRight: 16 },
     streakText: { flex: 1 },
-    streakTitle: { fontSize: fs.lg, fontFamily: font?.bold },
-    streakSub: { fontSize: fs.sm, marginTop: 4 },
+    streakTitle: {},
+    streakSub: { marginTop: 4 },
     dailyCard: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -342,10 +336,10 @@ function createStyles(theme: { colors: Record<string, string>; fontFamily?: { re
     },
     dailyIcon: { fontSize: 32, marginRight: 16 },
     dailyContent: { flex: 1 },
-    dailyTitle: { fontSize: fs.md, fontFamily: font?.bold },
+    dailyTitle: {},
     dailyBar: { height: 8, borderRadius: 4, marginTop: 10, overflow: 'hidden' },
     dailyBarFill: { height: '100%', borderRadius: 4 },
-    dailyHint: { fontSize: fs.sm - 1, marginTop: 8 },
+    dailyHint: { marginTop: 8 },
     statsRow: {
       flexDirection: 'row',
       justifyContent: 'space-around',
@@ -356,10 +350,10 @@ function createStyles(theme: { colors: Record<string, string>; fontFamily?: { re
     },
     statItem: { alignItems: 'center', flex: 1 },
     statEmoji: { fontSize: 28, marginBottom: 4 },
-    statValue: { fontSize: fs.xl, fontFamily: font?.bold },
-    statLabel: { fontSize: fs.sm - 2, marginTop: 2 },
+    statValue: {},
+    statLabel: { marginTop: 2 },
     statDivider: { width: 1, height: 36 },
-    sectionTitle: { fontSize: fs.lg, fontFamily: font?.bold, marginBottom: 16 },
+    sectionTitle: { marginBottom: 16 },
     actionsGrid: { gap: 12 },
     actionCard: {
       flexDirection: 'row',
@@ -379,8 +373,8 @@ function createStyles(theme: { colors: Record<string, string>; fontFamily?: { re
     },
     actionIcon: { fontSize: 24 },
     actionTextWrap: { flex: 1 },
-    actionLabel: { fontSize: fs.lg - 1, fontFamily: font?.bold },
-    actionDesc: { fontSize: fs.sm - 1, marginTop: 2 },
+    actionLabel: {},
+    actionDesc: { marginTop: 2 },
     actionArrow: { fontSize: 20, fontWeight: '700' },
     cta: {
       marginTop: 24,
@@ -388,7 +382,7 @@ function createStyles(theme: { colors: Record<string, string>; fontFamily?: { re
       borderRadius: 20,
       alignItems: 'center',
     },
-    ctaText: { fontSize: fs.lg, fontFamily: font?.bold, color: theme.colors.buttonText },
-    ctaSubtext: { fontSize: fs.sm, color: 'rgba(255,255,255,0.85)', marginTop: 4 },
+    ctaText: {},
+    ctaSubtext: { marginTop: 4 },
   });
 }

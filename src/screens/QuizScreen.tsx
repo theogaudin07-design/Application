@@ -18,9 +18,12 @@ import {
   getQuizScoreFormat,
   setQuizScoreFormat,
   formatQuizScore,
+  saveQuizSession,
+  generateSessionId,
   type QuizSession,
   type QuizScoreFormat,
 } from '../services/quizStorage';
+import { addCorrectAnswers, addStudyMinutes } from '../services/creatureStats';
 import { hapticSuccess, hapticLight } from '../utils/haptics';
 import { useNavigation } from '@react-navigation/native';
 
@@ -209,7 +212,6 @@ function QuizSessionModal({ themeId, contentLevel, scoreFormat, onClose, onCompl
       setShowResult(false);
     } else {
       setFinished(true);
-      const { saveQuizSession, generateSessionId } = await import('../services/quizStorage');
       await saveQuizSession({
         id: generateSessionId(),
         themeId,
@@ -218,7 +220,6 @@ function QuizSessionModal({ themeId, contentLevel, scoreFormat, onClose, onCompl
         total: shuffled.length,
         date: new Date().toISOString(),
       });
-      const { addCorrectAnswers, addStudyMinutes } = await import('../services/creatureStats');
       addCorrectAnswers(score).catch(() => {});
       addStudyMinutes(Math.ceil(shuffled.length / 2)).catch(() => {});
       onComplete();

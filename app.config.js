@@ -34,6 +34,12 @@ module.exports = {
     web: {
       favicon: './assets/favicon.png',
     },
+    runtimeVersion: {
+      policy: 'appVersion',
+    },
+    updates: {
+      url: 'https://u.expo.dev/c1872de3-08b8-4cc2-a9ce-c26e76efbd12',
+    },
     plugins: [
       'expo-secure-store',
       'expo-asset',

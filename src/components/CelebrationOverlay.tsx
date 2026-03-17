@@ -5,6 +5,7 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, Animated, TouchableOpacity, Platform } from 'react-native';
 import { ConfettiBurst } from './ConfettiBurst';
+import { StarBurst } from './StarBurst';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../contexts/ThemeContext';
@@ -65,6 +66,9 @@ export function CelebrationOverlay({ visible, onClose, type, title, subtitle, ic
     <View style={[StyleSheet.absoluteFill, styles.overlay]} pointerEvents="box-none">
       {(type === 'badge' || type === 'level') && (
         <ConfettiBurst visible={visible} duration={2200} />
+      )}
+      {type === 'daily' && (
+        <StarBurst visible={visible} duration={1800} />
       )}
       <TouchableOpacity
         activeOpacity={1}

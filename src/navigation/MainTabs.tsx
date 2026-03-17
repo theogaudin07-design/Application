@@ -10,9 +10,11 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useTheme } from '../contexts/ThemeContext';
 import { useTranslation } from '../hooks/useTranslation';
+import { hapticSelection } from '../utils/haptics';
 import { HomeScreen } from '../screens/HomeScreen';
 import { FlashcardsScreen } from '../screens/FlashcardsScreen';
 import { QuizScreen } from '../screens/QuizScreen';
+import { ExamScreen } from '../screens/ExamScreen';
 import { PDFQuizGeneratorScreen } from '../screens/PDFQuizGeneratorScreen';
 import { ClassroomScreen } from '../screens/ClassroomScreen';
 import { PomodoroScreen } from '../screens/PomodoroScreen';
@@ -37,6 +39,7 @@ import { CalendarScreen } from '../screens/CalendarScreen';
 import { AnatomyScreen } from '../screens/AnatomyScreen';
 import { MedicalChatScreen } from '../screens/MedicalChatScreen';
 import { SocialHubScreen } from '../screens/SocialHubScreen';
+import { StudySheetsScreen } from '../screens/StudySheetsScreen';
 import { CreatureScreen } from '../screens/CreatureScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
@@ -92,6 +95,8 @@ function JeuStackNavigator() {
         headerTintColor: theme.colors.text,
         headerTitleStyle: getHeaderTitleStyle(),
         contentStyle: { backgroundColor: theme.colors.background },
+        animation: 'slide_from_right',
+        animationDuration: 280,
       }}
     >
       <JeuStack.Screen name="Game" component={GameScreen} options={{ title: t.games.title }} />
@@ -134,6 +139,8 @@ function ProfileStackNavigator() {
         headerTintColor: theme.colors.text,
         headerTitleStyle: getHeaderTitleStyle(),
         contentStyle: { backgroundColor: theme.colors.background },
+        animation: 'slide_from_right',
+        animationDuration: 280,
       }}
     >
       <ProfileStack.Screen
@@ -168,6 +175,8 @@ function CreerStackNavigator() {
         headerTintColor: theme.colors.text,
         headerTitleStyle: getHeaderTitleStyle(),
         contentStyle: { backgroundColor: theme.colors.background },
+        animation: 'slide_from_right',
+        animationDuration: 280,
       }}
     >
       <CreerStack.Screen name="Documents" component={DocumentsScreen} options={{ title: t.nav.create }} />
@@ -188,13 +197,17 @@ function ApprendreStackNavigator() {
         headerTintColor: theme.colors.text,
         headerTitleStyle: getHeaderTitleStyle(),
         contentStyle: { backgroundColor: theme.colors.background },
+        animation: 'slide_from_right',
+        animationDuration: 280,
       }}
     >
       <ApprendreStack.Screen name="ApprendreHome" component={LearnHubScreen} options={{ title: t.nav.learn, headerShown: false }} />
       <ApprendreStack.Screen name="Flashcards" component={FlashcardsScreen} options={{ title: t.nav.flashcards }} />
       <ApprendreStack.Screen name="Quiz" component={QuizScreen} options={{ title: t.nav.quiz }} />
+      <ApprendreStack.Screen name="Exam" component={ExamScreen} options={{ title: t.learnHub.exam }} />
       <ApprendreStack.Screen name="PDFQuizGenerator" component={PDFQuizGeneratorScreen} options={{ title: t.learnHub.quizPdf }} />
       <ApprendreStack.Screen name="Classroom" component={ClassroomScreen} options={{ title: t.nav.classroom }} />
+      <ApprendreStack.Screen name="StudySheets" component={StudySheetsScreen} options={{ title: t.learnHub.studySheets }} />
       <ApprendreStack.Screen name="Pomodoro" component={PomodoroScreen} options={{ title: t.nav.pomodoro }} />
       <ApprendreStack.Screen name="Calendar" component={CalendarScreen} options={{ title: t.nav.calendar }} />
       <ApprendreStack.Screen name="Anatomy" component={AnatomyScreen} options={{ title: t.nav.anatomy }} />
@@ -231,6 +244,8 @@ function LearnHubScreen() {
   const items = [
     { id: 'Flashcards', icon: '📚', label: t.learnHub.flashcards, desc: t.learnHub.flashcardsDesc, nav: 'Flashcards' },
     { id: 'Quiz', icon: '📝', label: t.learnHub.quiz, desc: t.learnHub.quizDesc, nav: 'Quiz' },
+    { id: 'Exam', icon: '🏆', label: t.learnHub.exam, desc: t.learnHub.examDesc, nav: 'Exam' },
+    { id: 'StudySheets', icon: '📋', label: t.learnHub.studySheets, desc: t.learnHub.studySheetsDesc, nav: 'StudySheets' },
     { id: 'Classroom', icon: '📺', label: t.learnHub.classroom, desc: t.learnHub.classroomDesc, nav: 'Classroom' },
     { id: 'Pomodoro', icon: '🍅', label: t.learnHub.pomodoro, desc: t.learnHub.pomodoroDesc, nav: 'Pomodoro' },
     { id: 'Calendar', icon: '📅', label: t.learnHub.calendar, desc: t.learnHub.calendarDesc, nav: 'Calendar' },
@@ -246,7 +261,15 @@ function LearnHubScreen() {
         <Text style={styles.title}>{t.learnHub.title}</Text>
         <Text style={styles.subtitle}>{t.learnHub.subtitle}</Text>
         {items.map((item) => (
-          <TouchableOpacity key={item.id} style={styles.card} onPress={() => (navigation as any).navigate(item.nav)} activeOpacity={0.8}>
+          <TouchableOpacity
+            key={item.id}
+            style={styles.card}
+            onPress={() => {
+              hapticSelection();
+              (navigation as any).navigate(item.nav);
+            }}
+            activeOpacity={0.8}
+          >
             <Text style={styles.icon}>{item.icon}</Text>
             <View style={{ flex: 1 }}>
               <Text style={[styles.label, { fontSize: theme.fontSize.lg }]}>{item.label}</Text>
